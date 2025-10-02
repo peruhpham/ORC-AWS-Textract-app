@@ -1,0 +1,35 @@
+#(chạy nhanh backend + mongo local)
+#Giải thích: compose này dev-friendly: chạy MongoDB local container, backend build từ Dockerfile. Chú ý: Textract cần AWS credentials; trong dev bạn có thể cấu hình AWS CLI trên host hoặc set env vars.
+
+# docker-compose.yml
+version: "3.8"
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ocr-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - MONGO_URL=mongodb://mongo:27017
+      - MONGO_DB=ocrdb
+      - AWS_REGION=us-east-1
+      # AWS credentials should be set as env on your machine or in CI/CD secrets.
+      # - AWS_ACCESS_KEY_ID=your_key
+      # - AWS_SECRET_ACCESS_KEY=your_secret
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo:6.0
+    container_name: ocr-mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:
+#  - mongo-config:/data/configdb
